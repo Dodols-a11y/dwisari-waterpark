@@ -29,6 +29,7 @@ body {
   color: var(--ink);
   background: var(--paper);
   font-family: "DM Sans", sans-serif;
+  overflow-x: hidden;
   animation: page-fade-in 320ms ease both;
 }
 
@@ -1500,6 +1501,15 @@ h2 span {
     max-width: 520px;
   }
 
+  .intro.section {
+    padding-top: 48px;
+    padding-bottom: 48px;
+  }
+
+  .intro-card {
+    transform: none;
+  }
+
   .pool-art {
     height: 250px;
   }
@@ -1526,9 +1536,13 @@ h2 span {
   }
 
   .swimming-banner {
-    min-height: 570px;
+    min-height: 430px;
     align-items: flex-end;
     background-position: 58% center;
+  }
+
+  .karaoke-section {
+    padding-top: 36px;
   }
 
   .swimming-overlay {
@@ -1547,11 +1561,11 @@ h2 span {
 
   .swimming-content {
     width: 100%;
-    padding: 32px 23px;
+    padding: 28px 23px 42px;
   }
 
   .karaoke-banner .swimming-content {
-    padding-bottom: 82px;
+    padding-bottom: 42px;
   }
 
   .swimming-brand {
