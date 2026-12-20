@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ajukan booking kunjungan ke DwiSari Waterpark melalui formulir atau WhatsApp.">
+  <meta property="og:title" content="Booking Kunjungan | DwiSari Waterpark">
+  <meta property="og:description" content="Hitung estimasi tiket dan fasilitas, lalu ajukan booking kunjungan DwiSari Waterpark.">
+  <meta property="og:image" content="../images/dwisari-wisata-logo.webp">
+  <title>Booking Kunjungan | DwiSari Waterpark</title>
+  <link rel="icon" href="../images/Dwisari_Wisata_icon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/script.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="../index.html" aria-label="DwiSari Waterpark beranda"><picture><source srcset="../images/dwisari-wisata-logo.webp" type="image/webp"><img class="brand-logo" src="../images/dwisari-wisata-logo.webp" alt="DwiSari Wisata" loading="lazy" decoding="async"></picture></a>
+      <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="tentang.html">Tentang</a><a href="wahana.html">Wahana</a><a href="les-renang.html">Les Renang</a><a href="info-kunjungan.html">Info Kunjungan</a><a href="lokasi.html">Lokasi</a><a class="nav-cta" href="booking.html">Booking</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="booking-hero">
+      <div class="container booking-hero-inner">
+        <div>
+          <span class="eyebrow"><span class="eyebrow-dot"></span> SIAPKAN HARI SERUMU</span>
+          <h1>Booking kunjungan<br><em>tanpa ribet.</em></h1>
+          <p>Isi detail rencana kunjungan. Formulir ini akan menyiapkan pesan WhatsApp untuk admin agar bisa dikonfirmasi.</p>
+        </div>
+        <div class="booking-hero-mark" aria-hidden="true">💦</div>
+      </div>
+    </section>
+    <section class="booking-section section container">
+      <div class="booking-layout">
+        <div class="booking-aside">
+          <span class="section-kicker">PERMOHONAN BOOKING</span>
+          <h2>Isi detail,<br><span>kami bantu.</span></h2>
+          <p>Setelah formulir dikirim, WhatsApp akan terbuka dengan ringkasan rencana kunjunganmu. Booking menunggu konfirmasi admin.</p>
+          <div class="booking-contact">
+            <span class="info-icon">💬</span>
+            <div>
+              <b>Lebih nyaman chat langsung?</b>
+              <p>Hubungi admin DwiSari lewat WhatsApp.</p>
+              <a class="booking-whatsapp-number" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281281193164">+62 812-8119-3164</a>
+            </div>
+          </div>
+          <a class="button button-whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/6281281193164?text=Halo%20admin%20DwiSari%2C%20saya%20ingin%20bertanya%20tentang%20kunjungan.">Chat WhatsApp Admin <span>↗</span></a>
+          <p class="booking-note">Form ini tidak menyimpan data di website. Admin akan mengonfirmasi ketersediaan dan detail booking melalui WhatsApp.</p>
+        </div>
+        <form class="booking-form" id="booking-form" data-whatsapp-number="6281281193164">
+          <div class="form-heading"><span>FORM BOOKING</span><strong>Rencana kunjunganmu</strong></div>
+          <div class="form-grid">
+            <div class="form-field form-field-wide">
+              <label for="booking-name">Nama lengkap</label>
+              <input id="booking-name" name="nama" type="text" autocomplete="name" maxlength="100" placeholder="Masukkan nama" required>
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="booking-phone">Nomor WhatsApp kamu</label>
+              <input id="booking-phone" name="telepon" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ \-]{8,20}" title="Masukkan nomor telepon yang valid." placeholder="Contoh: 0812-3456-7890" required>
+            </div>
+            <div class="form-field">
+              <label for="booking-date">Tanggal kunjungan</label>
+              <input id="booking-date" name="tanggal" type="date" required>
+            </div>
+            <div class="form-field">
+              <label for="booking-week">Hari kunjungan</label>
+              <select id="booking-week" name="hari" required>
+                <option value="weekday">Weekday (Senin–Jumat)</option>
+                <option value="weekend">Weekend (Sabtu–Minggu)</option>
+              </select>
+              <small class="form-hint">Otomatis mengikuti tanggal; dapat disesuaikan untuk cek estimasi.</small>
+            </div>
+            <div class="form-field">
+              <label for="booking-adults">Tiket dewasa</label>
+              <input id="booking-adults" name="dewasa" type="number" min="0" step="1" value="1" inputmode="numeric">
+            </div>
+            <div class="form-field">
+              <label for="booking-children">Tiket anak (di atas 6 bulan)</label>
+              <input id="booking-children" name="anak" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="form-field">
+              <label for="booking-infants">Bayi usia 6 bulan atau kurang</label>
+              <input id="booking-infants" name="bayi" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="form-field">
+              <label for="booking-small-tube">Sewa ban kecil (Rp15.000 + deposit Rp10.000)</label>
+              <input id="booking-small-tube" name="ban-kecil" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="form-field">
+              <label for="booking-large-tube">Sewa ban besar (Rp25.000 + deposit Rp15.000)</label>
+              <input id="booking-large-tube" name="ban-besar" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="form-field">
+              <label for="booking-gazebo">Sewa gazebo (Rp20.000, sepuasnya tanpa batas waktu)</label>
+              <input id="booking-gazebo" name="gazebo" type="number" min="0" step="1" value="0" inputmode="numeric">
+            </div>
+            <div class="price-summary form-field-wide" id="price-summary" aria-live="polite">
+              <p><span>Tiket masuk</span><strong id="price-tickets">Rp0</strong></p>
+              <p><span>Sewa fasilitas</span><strong id="price-rentals">Rp0</strong></p>
+              <p><span>Deposit ban (dikembalikan)</span><strong id="price-deposit">Rp0</strong></p>
+              <p class="price-total"><span>Estimasi pembayaran awal</span><strong id="price-total">Rp0</strong></p>
+              <small>Estimasi belum termasuk konfirmasi ketersediaan. Deposit ban dikembalikan setelah ban dikembalikan.</small>
+            </div>
+            <div class="form-field form-field-wide">
+              <label for="booking-notes">Catatan tambahan <span>(opsional)</span></label>
+              <textarea id="booking-notes" name="catatan" rows="3" maxlength="500" placeholder="Tulis pertanyaan atau kebutuhan khusus"></textarea>
+            </div>
+          </div>
+          <button class="button button-primary booking-submit" type="submit">Kirim Permintaan via WhatsApp <span>↗</span></button>
+          <p class="form-footnote">Bayi usia 6 bulan atau kurang tidak dikenai tiket. Dengan mengirim formulir, WhatsApp akan terbuka untuk konfirmasi.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-inner">
+    <a class="brand brand-footer" href="../index.html" aria-label="DwiSari Waterpark beranda"><picture><source srcset="../images/dwisari-wisata-logo.webp" type="image/webp"><img class="brand-logo" src="../images/dwisari-wisata-logo.webp" alt="DwiSari Wisata" loading="lazy" decoding="async"></picture></a>
+    <p>Tempat cerita seru dimulai. 💦</p><span class="copyright">© <span id="year"></span> DwiSari Waterpark</span>
+  </div></footer>
+  <a class="floating-whatsapp" href="https://wa.me/6281281193164?text=Halo%20admin%20DwiSari%2C%20saya%20ingin%20bertanya%20tentang%20jadwal%2C%20harga%20tiket%2C%20atau%20booking." target="_blank" rel="noopener noreferrer" aria-label="Tanya jadwal, harga tiket, atau booking lewat WhatsApp">
+    <span aria-hidden="true">☏</span><span>Tanya via WhatsApp</span>
+  </a>
+</body>
+</html>

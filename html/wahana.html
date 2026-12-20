@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Cari tahu keseruan bermain air bersama keluarga di DwiSari Waterpark.">
+  <meta property="og:title" content="Keseruan &amp; Wahana | DwiSari Waterpark">
+  <meta property="og:description" content="Cari tahu keseruan bermain air bersama keluarga di DwiSari Waterpark.">
+  <meta property="og:image" content="../images/dwisari-wisata-logo.webp">
+  <title>Keseruan &amp; Wahana | DwiSari Waterpark</title>
+  <link rel="icon" href="../images/Dwisari_Wisata_icon.ico" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <script src="../js/script.js" defer></script>
+</head>
+<body>
+  <header class="site-header" id="top">
+    <nav class="nav container" aria-label="Navigasi utama">
+      <a class="brand" href="../index.html" aria-label="DwiSari Waterpark beranda"><picture><source srcset="../images/dwisari-wisata-logo.webp" type="image/webp"><img class="brand-logo" src="../images/dwisari-wisata-logo.webp" alt="DwiSari Wisata" loading="lazy" decoding="async"></picture></a>
+      <button class="menu-toggle" aria-label="Buka menu" aria-expanded="false"><span></span><span></span><span></span></button>
+      <div class="nav-links">
+        <a href="tentang.html">Tentang</a><a href="wahana.html">Wahana</a><a href="les-renang.html">Les Renang</a><a href="info-kunjungan.html">Info Kunjungan</a><a href="lokasi.html">Lokasi</a><a class="nav-cta" href="booking.html">Booking</a>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <section class="page-banner"><div class="container">
+      <span class="section-kicker">PENGALAMAN SERU</span>
+      <h1>Keseruan untuk <span>semua.</span></h1>
+      <p>Isi hari dengan tawa dan kesegaran. Nikmati waktu berkualitas dengan suasana liburan yang menyenangkan.</p>
+    </div></section>
+    <section class="features section">
+      <div class="container">
+        <div class="feature-grid">
+          <article class="feature-card feature-blue"><picture><img class="feature-photo" src="../images/wahana-seluncuran.webp" alt="Wahana seluncuran air di DwiSari Waterpark" loading="lazy" decoding="async"></picture><div class="feature-icon">🌊</div><span class="feature-number">01</span><h3>Main Air Sepuasnya</h3><p>Rasakan kesegaran air dan nikmati waktu bermain bersama teman maupun keluarga.</p></article>
+          <article class="feature-card feature-yellow"><div class="feature-icon">👨‍👩‍👧‍👦</div><span class="feature-number">02</span><h3>Waktu Bersama Keluarga</h3><p>Ciptakan momen kebersamaan yang seru dan jadi kenangan indah.</p></article>
+          <article class="feature-card feature-green"><div class="feature-icon">📸</div><span class="feature-number">03</span><h3>Momen Tak Terlupakan</h3><p>Abadikan cerita liburanmu dalam setiap tawa dan percikan air.</p></article>
+        </div>
+        <p class="small-note">Nikmati wahana air dan suasana bermain yang seru bersama keluarga.</p>
+      </div>
+    </section>
+    <section class="gallery-section section" id="galeri">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="section-kicker">GALERI</span><h2>Intip suasana <span>DwiSari.</span></h2></div>
+          <p>Ketuk foto untuk melihat lebih besar dan menikmati suasana DwiSari Waterpark.</p>
+        </div>
+        <div class="gallery-grid">
+          <button class="gallery-item" type="button" data-lightbox data-lightbox-alt="Wahana ember tumpah di DwiSari Waterpark">
+            <picture><img src="../images/wahana-ember-tumpah.webp" alt="Wahana ember tumpah menyiram area kolam DwiSari Waterpark" loading="lazy" decoding="async"></picture>
+            <span class="gallery-caption">Wahana ember tumpah</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-lightbox-alt="Area seluncuran air DwiSari Waterpark">
+            <picture><img src="../images/galeri-seluncuran.webp" alt="Area seluncuran air untuk bermain di DwiSari Waterpark" loading="lazy" decoding="async"></picture>
+            <span class="gallery-caption">Area seluncuran</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-lightbox-alt="Kolam renang DwiSari Waterpark">
+            <picture><img src="../images/galeri-area-kolam.webp" alt="Area kolam renang DwiSari Waterpark untuk pengunjung" loading="lazy" decoding="async"></picture>
+            <span class="gallery-caption">Area kolam</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><div class="container footer-inner">
+    <a class="brand brand-footer" href="../index.html" aria-label="DwiSari Waterpark beranda"><picture><source srcset="../images/dwisari-wisata-logo.webp" type="image/webp"><img class="brand-logo" src="../images/dwisari-wisata-logo.webp" alt="DwiSari Wisata" loading="lazy" decoding="async"></picture></a>
+    <p>Tempat cerita seru dimulai. 💦</p><span class="copyright">© <span id="year"></span> DwiSari Waterpark</span>
+  </div></footer>
+  <dialog class="lightbox" id="lightbox" aria-label="Galeri foto">
+    <button class="lightbox-close" type="button" aria-label="Tutup foto">×</button>
+    <img id="lightbox-image" alt="" loading="lazy" decoding="async" hidden>
+    <p class="lightbox-caption" id="lightbox-caption"></p>
+  </dialog>
+  <a class="floating-whatsapp" href="https://wa.me/6281281193164?text=Halo%20admin%20DwiSari%2C%20saya%20ingin%20bertanya%20tentang%20jadwal%2C%20harga%20tiket%2C%20atau%20booking." target="_blank" rel="noopener noreferrer" aria-label="Tanya jadwal, harga tiket, atau booking lewat WhatsApp">
+    <span aria-hidden="true">☏</span><span>Tanya via WhatsApp</span>
+  </a>
+</body>
+</html>

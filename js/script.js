@@ -1,0 +1,256 @@
+const menuToggle = document.querySelector('.menu-toggle');
+const navLinks = document.querySelector('.nav-links');
+
+if (menuToggle && navLinks) {
+  const closeMenu = () => {
+    navLinks.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Buka menu');
+  };
+
+  menuToggle.addEventListener('click', () => {
+    const isOpen = navLinks.classList.toggle('open');
+    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    menuToggle.setAttribute('aria-label', isOpen ? 'Tutup menu' : 'Buka menu');
+  });
+
+  navLinks.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+}
+
+const year = document.querySelector('#year');
+if (year) year.textContent = new Date().getFullYear();
+
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pageNavigationPending = false;
+
+if (!prefersReducedMotion) {
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+    const target = event.target instanceof Element ? event.target : null;
+    const link = target && target.closest('a');
+    if (!link || link.target || link.hasAttribute('download')) return;
+
+    const destination = new URL(link.href, window.location.href);
+    const isLocalNavigation = destination.protocol === window.location.protocol
+      && (destination.origin === window.location.origin || destination.protocol === 'file:')
+      && destination.pathname !== window.location.pathname;
+
+    if (!isLocalNavigation) return;
+
+    event.preventDefault();
+    if (pageNavigationPending) return;
+
+    pageNavigationPending = true;
+    document.documentElement.classList.add('page-leaving');
+    window.setTimeout(() => window.location.assign(destination.href), 180);
+  });
+}
+
+const revealItems = document.querySelectorAll('.portal-reveal');
+
+if (revealItems.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
+  document.documentElement.classList.add('has-scroll-reveal');
+
+  const revealObserver = new IntersectionObserver((entries, observer) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+
+  revealItems.forEach((item) => revealObserver.observe(item));
+}
+
+const bookingForm = document.querySelector('#booking-form');
+
+if (bookingForm) {
+  const visitDate = bookingForm.querySelector('[name="tanggal"]');
+  const dayType = bookingForm.querySelector('[name="hari"]');
+  const priceNodes = {
+    tickets: document.querySelector('#price-tickets'),
+    rentals: document.querySelector('#price-rentals'),
+    deposit: document.querySelector('#price-deposit'),
+    total: document.querySelector('#price-total')
+  };
+  const fields = {
+    adults: bookingForm.querySelector('[name="dewasa"]'),
+    children: bookingForm.querySelector('[name="anak"]'),
+    infants: bookingForm.querySelector('[name="bayi"]'),
+    smallTubes: bookingForm.querySelector('[name="ban-kecil"]'),
+    largeTubes: bookingForm.querySelector('[name="ban-besar"]'),
+    gazebos: bookingForm.querySelector('[name="gazebo"]')
+  };
+  const formatter = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0
+  });
+  const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+
+  visitDate.min = localToday;
+
+  const count = (field) => Math.max(0, Number.parseInt(field.value, 10) || 0);
+  const calculateEstimate = () => {
+    const ticketPrice = dayType.value === 'weekend' ? 25000 : 20000;
+    const ticketCost = (count(fields.adults) + count(fields.children)) * ticketPrice;
+    const rentalCost = count(fields.smallTubes) * 15000
+      + count(fields.largeTubes) * 25000
+      + count(fields.gazebos) * 20000;
+    const depositCost = count(fields.smallTubes) * 10000 + count(fields.largeTubes) * 15000;
+
+    priceNodes.tickets.textContent = formatter.format(ticketCost);
+    priceNodes.rentals.textContent = formatter.format(rentalCost);
+    priceNodes.deposit.textContent = formatter.format(depositCost);
+    priceNodes.total.textContent = formatter.format(ticketCost + rentalCost + depositCost);
+
+    return { ticketCost, rentalCost, depositCost, total: ticketCost + rentalCost + depositCost };
+  };
+
+  visitDate.addEventListener('change', () => {
+    if (visitDate.value) {
+      const selectedDate = new Date(`${visitDate.value}T12:00:00`);
+      const weekday = selectedDate.getDay();
+      dayType.value = weekday === 0 || weekday === 6 ? 'weekend' : 'weekday';
+    }
+    calculateEstimate();
+  });
+
+  [dayType, ...Object.values(fields)].forEach((field) => {
+    field.addEventListener('input', calculateEstimate);
+    field.addEventListener('change', calculateEstimate);
+  });
+
+  calculateEstimate();
+
+  bookingForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+
+    const formData = new FormData(bookingForm);
+    const estimate = calculateEstimate();
+    const dateValue = String(formData.get('tanggal'));
+    const formattedDate = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' })
+      .format(new Date(`${dateValue}T12:00:00`));
+    const notes = String(formData.get('catatan') || '').trim();
+    const message = [
+      'Halo admin DwiSari, saya ingin mengajukan booking kunjungan.',
+      '',
+      `Nama: ${String(formData.get('nama')).trim()}`,
+      `Nomor WhatsApp: ${String(formData.get('telepon')).trim()}`,
+      `Tanggal kunjungan: ${formattedDate}`,
+      `Kategori harga: ${dayType.value === 'weekend' ? 'Weekend (Rp25.000/orang)' : 'Weekday (Rp20.000/orang)'}`,
+      `Tiket dewasa: ${count(fields.adults)}`,
+      `Tiket anak (di atas 6 bulan): ${count(fields.children)}`,
+      `Bayi (6 bulan atau kurang, gratis): ${count(fields.infants)}`,
+      `Ban kecil: ${count(fields.smallTubes)} (biaya ${formatter.format(count(fields.smallTubes) * 15000)}, deposit ${formatter.format(count(fields.smallTubes) * 10000)})`,
+      `Ban besar: ${count(fields.largeTubes)} (biaya ${formatter.format(count(fields.largeTubes) * 25000)}, deposit ${formatter.format(count(fields.largeTubes) * 15000)})`,
+      `Gazebo: ${count(fields.gazebos)} (sepuasnya tanpa batas waktu, biaya ${formatter.format(count(fields.gazebos) * 20000)})`,
+      `Estimasi tiket: ${formatter.format(estimate.ticketCost)}`,
+      `Estimasi sewa fasilitas: ${formatter.format(estimate.rentalCost)}`,
+      `Deposit ban yang dapat dikembalikan: ${formatter.format(estimate.depositCost)}`,
+      `Estimasi pembayaran awal: ${formatter.format(estimate.total)}`,
+      notes ? `Catatan: ${notes}` : ''
+    ].filter(Boolean).join('\n');
+
+    const number = bookingForm.dataset.whatsappNumber;
+    window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+  });
+}
+
+const openingStatus = document.querySelector('#opening-status');
+
+if (openingStatus) {
+  const updateOpeningStatus = () => {
+    const now = new Date();
+    const weekday = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'Asia/Jakarta',
+      weekday: 'short'
+    }).format(now);
+    const parts = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(now);
+    const hour = Number(parts.find((part) => part.type === 'hour').value);
+    const minute = Number(parts.find((part) => part.type === 'minute').value);
+    const timeLabel = `${String(hour).padStart(2, '0')}.${String(minute).padStart(2, '0')} WIB`;
+    const isOpenDay = ['Fri', 'Sat', 'Sun'].includes(weekday);
+    const isOpen = isOpenDay && hour >= 8 && hour < 17;
+
+    openingStatus.classList.toggle('is-open', isOpen);
+    openingStatus.classList.toggle('is-closed', !isOpen);
+    openingStatus.textContent = isOpen
+      ? `Buka sekarang · tutup pukul 17.00 WIB · ${timeLabel}`
+      : `Tutup sekarang · operasional Jumat–Minggu, 08.00–17.00 WIB · ${timeLabel}`;
+  };
+
+  updateOpeningStatus();
+  window.setInterval(updateOpeningStatus, 60000);
+}
+
+let lightbox = document.querySelector('#lightbox');
+
+if (!lightbox) {
+  lightbox = document.createElement('dialog');
+  lightbox.className = 'lightbox';
+  lightbox.id = 'lightbox';
+
+  const closeButton = document.createElement('button');
+  closeButton.className = 'lightbox-close';
+  closeButton.type = 'button';
+  closeButton.setAttribute('aria-label', 'Tutup foto');
+  closeButton.textContent = '×';
+
+  const image = document.createElement('img');
+  image.id = 'lightbox-image';
+  image.alt = '';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+  image.hidden = true;
+
+  const caption = document.createElement('p');
+  caption.className = 'lightbox-caption';
+  caption.id = 'lightbox-caption';
+
+  lightbox.append(closeButton, image, caption);
+  document.body.append(lightbox);
+}
+
+const lightboxImage = lightbox.querySelector('#lightbox-image');
+const lightboxCaption = lightbox.querySelector('#lightbox-caption');
+const closeLightbox = () => lightbox.close();
+
+lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+lightbox.addEventListener('click', (event) => {
+  if (event.target === lightbox) closeLightbox();
+});
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const trigger = target && target.closest('[data-lightbox], [data-lightbox-src], [data-lightbox-placeholder]');
+  if (!trigger) return;
+
+  event.preventDefault();
+  const imageTrigger = trigger instanceof HTMLImageElement ? trigger : trigger.querySelector('img');
+  const source = trigger.dataset.lightboxSrc || (imageTrigger && (imageTrigger.currentSrc || imageTrigger.src));
+  const placeholder = trigger.dataset.lightboxPlaceholder;
+
+  if (source) {
+    lightboxImage.src = source;
+    lightboxImage.alt = trigger.dataset.lightboxAlt || (imageTrigger && imageTrigger.alt) || '';
+    lightboxImage.hidden = false;
+    lightboxCaption.textContent = lightboxImage.alt;
+  } else {
+    lightboxImage.removeAttribute('src');
+    lightboxImage.alt = '';
+    lightboxImage.hidden = true;
+    lightboxCaption.textContent = placeholder || (imageTrigger && imageTrigger.alt) || 'Foto DwiSari Waterpark';
+  }
+
+  lightbox.showModal();
+});
