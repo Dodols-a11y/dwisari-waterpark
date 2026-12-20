@@ -27,6 +27,7 @@
       <div class="nav-links">
         <a href="html/tentang.html">Tentang</a>
         <a href="html/wahana.html">Wahana</a>
+        <a href="#galeri">Galeri</a>
         <a href="html/les-renang.html">Les Renang</a>
         <a href="html/info-kunjungan.html">Info Kunjungan</a>
         <a href="html/lokasi.html">Lokasi</a>
@@ -76,16 +77,79 @@
       </div>
     </section>
 
-    <section class="portal-gallery section container" aria-labelledby="portal-gallery-title">
-      <div>
-        <span class="section-kicker">GALERI SUASANA</span>
-        <h2 id="portal-gallery-title">Momen seru di <span>kolam.</span></h2>
-        <p>Pengunjung menikmati suasana bermain air di DwiSari Waterpark.</p>
+    <section class="portal-gallery-section section" id="galeri" aria-labelledby="portal-gallery-title">
+      <div class="container">
+        <div class="portal-gallery-heading">
+          <div>
+            <span class="section-kicker">GALERI SUASANA</span>
+            <h2 id="portal-gallery-title">Galeri Wisata Dwisari</h2>
+            <p>Lihat keseruan wahana, suasana kolam, dan momen kebersamaan di DwiSari.</p>
+          </div>
+          <div class="gallery-filters" role="group" aria-label="Filter foto galeri">
+            <button class="gallery-filter is-active" type="button" data-gallery-filter="all" aria-pressed="true">Semua</button>
+            <button class="gallery-filter" type="button" data-gallery-filter="anak" aria-pressed="false">Kolam Anak</button>
+            <button class="gallery-filter" type="button" data-gallery-filter="dewasa" aria-pressed="false">Kolam Dewasa &amp; Santai</button>
+            <button class="gallery-filter" type="button" data-gallery-filter="event" aria-pressed="false">Event &amp; Rombongan</button>
+          </div>
+        </div>
+        <div class="gallery-grid portal-gallery-grid">
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Ember Tumpah">
+            <img src="assets/img/galeri/01-kolam-anak-ember-tumpah.webp" alt="Wahana ember tumpah kolam anak Wisata Dwisari" loading="eager" decoding="async">
+            <span class="gallery-caption">Ember Tumpah</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Suasana Kolam Anak">
+            <img src="assets/img/galeri/02-kolam-anak-view-lebar.webp" alt="Pemandangan area kolam anak Wisata Dwisari" loading="eager" decoding="async">
+            <span class="gallery-caption">Suasana Kolam Anak</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Area Seluncuran">
+            <img src="assets/img/galeri/03-kolam-anak-seluncuran.webp" alt="Fasilitas seluncuran kolam anak Wisata Dwisari" loading="eager" decoding="async">
+            <span class="gallery-caption">Area Seluncuran</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Keseruan Seluncuran">
+            <img src="assets/img/galeri/04-kolam-anak-aksi-seluncuran.webp" alt="Anak-anak bermain seluncuran di Wisata Dwisari" loading="eager" decoding="async">
+            <span class="gallery-caption">Keseruan Seluncuran</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Payung Air">
+            <img src="assets/img/galeri/05-kolam-anak-payung-air.webp" alt="Wahana payung air kolam anak Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Payung Air</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="anak" aria-label="Lihat foto: Patung Lumba-Lumba">
+            <img src="assets/img/galeri/06-kolam-anak-patung-lumba.webp" alt="Area patung lumba-lumba di kolam anak Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Patung Lumba-Lumba</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="dewasa" aria-label="Lihat foto: Kolam Air Terjun">
+            <img src="assets/img/galeri/07-kolam-dewasa-air-terjun.webp" alt="Spot kolam air terjun Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Kolam Air Terjun</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="dewasa" aria-label="Lihat foto: Area Santai Kanopi">
+            <img src="assets/img/galeri/08-area-santai-kanopi.webp" alt="Area duduk berkanopi dekat kolam dewasa Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Area Santai Kanopi</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="dewasa" aria-label="Lihat foto: Gazebo &amp; Area Tunggu">
+            <img src="assets/img/galeri/09-area-santai-gazebo.webp" alt="Gazebo dan tempat tunggu pengunjung Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Gazebo &amp; Area Tunggu</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="event" aria-label="Lihat foto: Lomba Renang">
+            <img src="assets/img/galeri/10-event-lomba-renang.webp" alt="Kegiatan lomba renang di kolam Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Lomba Renang</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="event" aria-label="Lihat foto: Kunjungan Sekolah di Pancuran">
+            <img src="assets/img/galeri/11-rombongan-sekolah-pancuran.webp" alt="Rombongan anak sekolah di area pancuran Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Kunjungan Sekolah di Pancuran</span>
+          </button>
+          <button class="gallery-item" type="button" data-lightbox data-gallery-item data-category="event" aria-label="Lihat foto: Kunjungan Sekolah di Seluncuran">
+            <img src="assets/img/galeri/12-rombongan-sekolah-seluncuran.webp" alt="Rombongan anak sekolah bermain seluncuran di Wisata Dwisari" loading="lazy" decoding="async">
+            <span class="gallery-caption">Kunjungan Sekolah di Seluncuran</span>
+          </button>
+        </div>
+        <div class="gallery-cta">
+          <div>
+            <strong>Rencanakan kunjungan serumu.</strong>
+            <p>Tanya info tiket atau paket rombongan sekolah langsung lewat WhatsApp.</p>
+          </div>
+          <a class="button button-primary" href="https://wa.me/6281281193164?text=Halo%20admin%20DwiSari%2C%20saya%20ingin%20bertanya%20tentang%20info%20tiket%20atau%20paket%20rombongan%20sekolah." target="_blank" rel="noopener noreferrer">Tanya via WhatsApp <span>↗</span></a>
+        </div>
       </div>
-      <figure class="portal-gallery-photo">
-        <picture><img src="images/pengunjung-berenang.webp" alt="Pengunjung berenang dan bermain air di kolam DwiSari Waterpark" loading="lazy" decoding="async" data-lightbox></picture>
-        <figcaption>SUASANA BERMAIN AIR DI DWISARI</figcaption>
-      </figure>
     </section>
 
     <section class="portal-directory container" id="jelajahi" aria-label="Tautan informasi">

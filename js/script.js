@@ -64,6 +64,48 @@ if (revealItems.length && 'IntersectionObserver' in window && !prefersReducedMot
   revealItems.forEach((item) => revealObserver.observe(item));
 }
 
+const galleryFilters = document.querySelectorAll('[data-gallery-filter]');
+const galleryItems = document.querySelectorAll('[data-gallery-item]');
+const galleryHideTimers = new WeakMap();
+
+galleryFilters.forEach((filterButton) => {
+  filterButton.addEventListener('click', () => {
+    const selectedCategory = filterButton.dataset.galleryFilter;
+
+    galleryFilters.forEach((button) => {
+      const isActive = button === filterButton;
+      button.classList.toggle('is-active', isActive);
+      button.setAttribute('aria-pressed', String(isActive));
+    });
+
+    galleryItems.forEach((item) => {
+      const shouldShow = selectedCategory === 'all' || item.dataset.category === selectedCategory;
+      const previousTimer = galleryHideTimers.get(item);
+      if (previousTimer) window.clearTimeout(previousTimer);
+
+      if (shouldShow) {
+        if (item.hidden) {
+          item.hidden = false;
+          item.classList.add('is-hiding');
+          window.requestAnimationFrame(() => {
+            window.requestAnimationFrame(() => item.classList.remove('is-hiding'));
+          });
+        } else {
+          item.classList.remove('is-hiding');
+        }
+      } else if (!item.hidden) {
+        item.classList.add('is-hiding');
+        const timer = window.setTimeout(() => {
+          item.hidden = true;
+          item.classList.remove('is-hiding');
+          galleryHideTimers.delete(item);
+        }, prefersReducedMotion ? 0 : 200);
+        galleryHideTimers.set(item, timer);
+      }
+    });
+  });
+});
+
 const bookingForm = document.querySelector('#booking-form');
 
 if (bookingForm) {
@@ -199,6 +241,7 @@ if (!lightbox) {
   lightbox = document.createElement('dialog');
   lightbox.className = 'lightbox';
   lightbox.id = 'lightbox';
+  lightbox.setAttribute('aria-label', 'Galeri foto');
 
   const closeButton = document.createElement('button');
   closeButton.className = 'lightbox-close';
@@ -223,11 +266,78 @@ if (!lightbox) {
 
 const lightboxImage = lightbox.querySelector('#lightbox-image');
 const lightboxCaption = lightbox.querySelector('#lightbox-caption');
+const createLightboxButton = (className, label, content) => {
+  let button = lightbox.querySelector(`.${className}`);
+  if (!button) {
+    button = document.createElement('button');
+    button.className = className;
+    button.type = 'button';
+    button.setAttribute('aria-label', label);
+    button.textContent = content;
+    lightbox.append(button);
+  }
+  button.hidden = true;
+  return button;
+};
+const lightboxPrevious = createLightboxButton('lightbox-previous', 'Foto sebelumnya', '‹');
+const lightboxNext = createLightboxButton('lightbox-next', 'Foto berikutnya', '›');
+let lightboxCounter = lightbox.querySelector('.lightbox-counter');
+if (!lightboxCounter) {
+  lightboxCounter = document.createElement('p');
+  lightboxCounter.className = 'lightbox-counter';
+  lightboxCounter.setAttribute('aria-live', 'polite');
+  lightbox.append(lightboxCounter);
+}
+lightboxCounter.hidden = true;
+
+let activeGalleryItems = [];
+let currentGalleryIndex = -1;
+
+const updateLightboxGalleryImage = () => {
+  const item = activeGalleryItems[currentGalleryIndex];
+  if (!item) return;
+
+  const image = item.querySelector('img');
+  const caption = item.querySelector('.gallery-caption');
+  lightboxImage.src = image.currentSrc || image.src;
+  lightboxImage.alt = image.alt;
+  lightboxImage.hidden = false;
+  lightboxCaption.textContent = caption ? caption.textContent : image.alt;
+  lightboxCounter.textContent = `${currentGalleryIndex + 1} / ${activeGalleryItems.length}`;
+};
+
+const moveLightboxGallery = (step) => {
+  if (!activeGalleryItems.length) return;
+  currentGalleryIndex = (currentGalleryIndex + step + activeGalleryItems.length) % activeGalleryItems.length;
+  updateLightboxGalleryImage();
+};
+
 const closeLightbox = () => lightbox.close();
 
 lightbox.querySelector('.lightbox-close').addEventListener('click', closeLightbox);
+lightboxPrevious.addEventListener('click', () => moveLightboxGallery(-1));
+lightboxNext.addEventListener('click', () => moveLightboxGallery(1));
 lightbox.addEventListener('click', (event) => {
   if (event.target === lightbox) closeLightbox();
+});
+lightbox.addEventListener('close', () => {
+  lightbox.classList.remove('lightbox-gallery');
+  activeGalleryItems = [];
+  currentGalleryIndex = -1;
+});
+
+document.addEventListener('keydown', (event) => {
+  if (!lightbox.open || !lightbox.classList.contains('lightbox-gallery')) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    closeLightbox();
+  } else if (event.key === 'ArrowLeft') {
+    event.preventDefault();
+    moveLightboxGallery(-1);
+  } else if (event.key === 'ArrowRight') {
+    event.preventDefault();
+    moveLightboxGallery(1);
+  }
 });
 
 document.addEventListener('click', (event) => {
@@ -239,6 +349,23 @@ document.addEventListener('click', (event) => {
   const imageTrigger = trigger instanceof HTMLImageElement ? trigger : trigger.querySelector('img');
   const source = trigger.dataset.lightboxSrc || (imageTrigger && (imageTrigger.currentSrc || imageTrigger.src));
   const placeholder = trigger.dataset.lightboxPlaceholder;
+
+  const galleryItem = trigger.closest('[data-gallery-item]');
+  activeGalleryItems = galleryItem
+    ? [...document.querySelectorAll('[data-gallery-item]:not([hidden])')]
+    : [];
+  currentGalleryIndex = activeGalleryItems.indexOf(galleryItem);
+  const isGalleryLightbox = currentGalleryIndex !== -1;
+  lightbox.classList.toggle('lightbox-gallery', isGalleryLightbox);
+  lightboxPrevious.hidden = !isGalleryLightbox;
+  lightboxNext.hidden = !isGalleryLightbox;
+  lightboxCounter.hidden = !isGalleryLightbox;
+
+  if (isGalleryLightbox) {
+    updateLightboxGalleryImage();
+    lightbox.showModal();
+    return;
+  }
 
   if (source) {
     lightboxImage.src = source;
