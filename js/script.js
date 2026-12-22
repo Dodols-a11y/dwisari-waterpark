@@ -381,3 +381,87 @@ document.addEventListener('click', (event) => {
 
   lightbox.showModal();
 });
+
+const eventSection = document.querySelector('#event-section');
+const eventContainer = document.querySelector('#event-container');
+
+if (eventSection && eventContainer) {
+  const hideEventSection = () => {
+    eventSection.style.display = 'none';
+  };
+
+  fetch('events.json')
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} saat memuat events.json`);
+      }
+      return response.json();
+    })
+    .then((events) => {
+      if (!Array.isArray(events) || events.length === 0) {
+        hideEventSection();
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+
+      events.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = 'event-card';
+
+        const media = document.createElement('div');
+        media.className = 'event-card-media';
+
+        const image = document.createElement('img');
+        image.src = item.gambar || '';
+        image.alt = item.judul || 'Poster Event DwiSari Waterpark';
+        image.loading = 'lazy';
+        image.decoding = 'async';
+        image.setAttribute('data-lightbox', '');
+        const setEventAspectRatio = () => {
+          if (!image.naturalWidth || !image.naturalHeight) return;
+          media.style.setProperty(
+            '--event-aspect-ratio',
+            `${image.naturalWidth} / ${image.naturalHeight}`
+          );
+        };
+        image.addEventListener('load', setEventAspectRatio);
+        if (image.complete) setEventAspectRatio();
+
+        media.append(image);
+
+        const body = document.createElement('div');
+        body.className = 'event-card-body';
+
+        if (item.tanggal) {
+          const dateBadge = document.createElement('span');
+          dateBadge.className = 'event-card-date';
+          dateBadge.textContent = item.tanggal;
+          body.append(dateBadge);
+        }
+
+        if (item.judul) {
+          const title = document.createElement('h3');
+          title.className = 'event-card-title';
+          title.textContent = item.judul;
+          body.append(title);
+        }
+
+        if (item.deskripsi) {
+          const description = document.createElement('p');
+          description.className = 'event-card-description';
+          description.textContent = item.deskripsi;
+          body.append(description);
+        }
+
+        card.append(media, body);
+        fragment.append(card);
+      });
+
+      eventContainer.append(fragment);
+    })
+    .catch((error) => {
+      console.error('Gagal memuat daftar event:', error);
+      hideEventSection();
+    });
+}
