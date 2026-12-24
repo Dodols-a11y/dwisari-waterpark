@@ -131,7 +131,7 @@ const getScheduleStatus = (now = new Date()) => {
       statusText: isOpen
         ? `Buka sekarang · ${activeEvent.title} (${openLabel}–${closeLabel} WIB) · ${current.timeLabel}`
         : `Tutup sekarang · ${closedDetail} · ${current.timeLabel}`,
-      hoursNote: `Jadwal khusus: Setiap hari, ${rangeLabel} (${openLabel}–${closeLabel} WIB).`
+      hoursNote: `Jadwal khusus: ${rangeLabel} (${openLabel}–${closeLabel} WIB).`
     };
   }
 
@@ -358,31 +358,19 @@ if (bookingForm) {
 }
 
 const openingStatus = document.querySelector('#opening-status');
+const openingHoursNote = document.querySelector('#opening-hours-note');
 
 if (openingStatus) {
   const updateOpeningStatus = () => {
-    const now = new Date();
-    const weekday = new Intl.DateTimeFormat('en-US', {
-      timeZone: 'Asia/Jakarta',
-      weekday: 'short'
-    }).format(now);
-    const parts = new Intl.DateTimeFormat('id-ID', {
-      timeZone: 'Asia/Jakarta',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23'
-    }).formatToParts(now);
-    const hour = Number(parts.find((part) => part.type === 'hour').value);
-    const minute = Number(parts.find((part) => part.type === 'minute').value);
-    const timeLabel = `${String(hour).padStart(2, '0')}.${String(minute).padStart(2, '0')} WIB`;
-    const isOpenDay = ['Fri', 'Sat', 'Sun'].includes(weekday);
-    const isOpen = isOpenDay && hour >= 8 && hour < 17;
+    const statusInfo = getScheduleStatus(new Date());
 
-    openingStatus.classList.toggle('is-open', isOpen);
-    openingStatus.classList.toggle('is-closed', !isOpen);
-    openingStatus.textContent = isOpen
-      ? `Buka sekarang · tutup pukul 17.00 WIB · ${timeLabel}`
-      : `Tutup sekarang · operasional Jumat–Minggu, 08.00–17.00 WIB · ${timeLabel}`;
+    openingStatus.classList.toggle('is-open', statusInfo.isOpen);
+    openingStatus.classList.toggle('is-closed', !statusInfo.isOpen);
+    openingStatus.textContent = statusInfo.statusText;
+
+    if (openingHoursNote) {
+      openingHoursNote.textContent = statusInfo.hoursNote;
+    }
   };
 
   updateOpeningStatus();
@@ -587,11 +575,30 @@ if (eventSection && eventContainer) {
         const body = document.createElement('div');
         body.className = 'event-card-body';
 
+        const metaContainer = document.createElement('div');
+        metaContainer.className = 'event-card-meta';
+
         if (item.tanggal) {
           const dateBadge = document.createElement('span');
           dateBadge.className = 'event-card-date';
           dateBadge.textContent = item.tanggal;
-          body.append(dateBadge);
+          metaContainer.append(dateBadge);
+        }
+
+        const currentJakartaDate = getJakartaNow(new Date()).dateStr;
+        const matchingEvent = item.scheduleId
+          ? SCHEDULE_CONFIG.events.find((ev) => ev.id === item.scheduleId)
+          : null;
+        const isLive = matchingEvent ? isEventActiveOnDate(matchingEvent, currentJakartaDate) : false;
+
+        const liveBadge = document.createElement('span');
+        liveBadge.className = 'event-card-live';
+        liveBadge.textContent = 'Sedang Berlangsung';
+        liveBadge.hidden = !isLive;
+        metaContainer.append(liveBadge);
+
+        if (metaContainer.childNodes.length > 0) {
+          body.append(metaContainer);
         }
 
         if (item.judul) {
