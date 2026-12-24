@@ -1,3 +1,157 @@
+const SCHEDULE_CONFIG = {
+  timeZone: 'Asia/Jakarta',
+  regular: {
+    days: [5, 6, 0], // Jumat (5), Sabtu (6), Minggu (0)
+    openTime: '08:00',
+    closeTime: '17:00',
+    label: 'Jumat–Minggu'
+  },
+  events: [
+    {
+      id: 'nataru-2026',
+      title: 'Libur Natal & Tahun Baru',
+      mode: 'buka', // 'buka' atau 'tutup'
+      start: '2026-12-23',
+      end: '2027-01-10',
+      openTime: '08:00',
+      closeTime: '17:00',
+      dateLabel: '23 Des 2026 s.d. 10 Jan 2027'
+    }
+  ]
+};
+
+const WEEKDAY_MAP = {
+  Sun: 0,
+  Mon: 1,
+  Tue: 2,
+  Wed: 3,
+  Thu: 4,
+  Fri: 5,
+  Sat: 6
+};
+
+const parseTimeToMinutes = (timeStr) => {
+  const [hour, minute] = timeStr.split(':').map(Number);
+  return hour * 60 + minute;
+};
+
+const formatTimeDot = (timeStr) => timeStr.replace(':', '.');
+
+const formatEventRangeLabel = (event) => {
+  if (event.dateLabel) return event.dateLabel.replace(/\s*s\.d\.\s*/i, '–');
+  return `${event.start}–${event.end}`;
+};
+
+const getNextDateString = (dateStr) => {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const next = new Date(Date.UTC(year, month - 1, day + 1));
+  return next.toISOString().slice(0, 10);
+};
+
+const getJakartaNow = (now = new Date()) => {
+  const timeZone = SCHEDULE_CONFIG.timeZone;
+  const dateParts = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    weekday: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23'
+  }).formatToParts(now);
+
+  const part = (type) => dateParts.find((item) => item.type === type).value;
+  const hour = Number(part('hour')) % 24;
+  const minute = Number(part('minute'));
+
+  return {
+    dateStr: `${part('year')}-${part('month')}-${part('day')}`,
+    weekday: WEEKDAY_MAP[part('weekday')],
+    hour,
+    minute,
+    minutesNow: hour * 60 + minute,
+    timeLabel: `${String(hour).padStart(2, '0')}.${String(minute).padStart(2, '0')} WIB`
+  };
+};
+
+const isEventActiveOnDate = (event, dateStr) => (
+  Boolean(event && event.start && event.end)
+  && dateStr >= event.start
+  && dateStr <= event.end
+);
+
+const getActiveScheduleEvent = (dateStr) => {
+  const matches = SCHEDULE_CONFIG.events.filter((event) => isEventActiveOnDate(event, dateStr));
+  return matches.find((event) => event.mode === 'tutup') || matches[0] || null;
+};
+
+const getScheduleStatus = (now = new Date()) => {
+  const current = getJakartaNow(now);
+  const { regular } = SCHEDULE_CONFIG;
+  const regOpenLabel = formatTimeDot(regular.openTime);
+  const regCloseLabel = formatTimeDot(regular.closeTime);
+  const activeEvent = getActiveScheduleEvent(current.dateStr);
+
+  if (activeEvent) {
+    const rangeLabel = formatEventRangeLabel(activeEvent);
+
+    if (activeEvent.mode === 'tutup') {
+      return {
+        isOpen: false,
+        activeEvent,
+        dateStr: current.dateStr,
+        statusText: `Tutup sementara · ${activeEvent.title} (${rangeLabel}) · ${current.timeLabel}`,
+        hoursNote: `Jadwal khusus: Tutup sementara, ${rangeLabel} (${activeEvent.title}).`
+      };
+    }
+
+    const openTime = activeEvent.openTime || regular.openTime;
+    const closeTime = activeEvent.closeTime || regular.closeTime;
+    const openMin = parseTimeToMinutes(openTime);
+    const closeMin = parseTimeToMinutes(closeTime);
+    const openLabel = formatTimeDot(openTime);
+    const closeLabel = formatTimeDot(closeTime);
+    const isOpen = current.minutesNow >= openMin && current.minutesNow < closeMin;
+    const tomorrowStr = getNextDateString(current.dateStr);
+
+    let closedDetail;
+    if (current.minutesNow < openMin) {
+      closedDetail = `buka hari ini ${openLabel} WIB (${activeEvent.title})`;
+    } else if (tomorrowStr <= activeEvent.end) {
+      closedDetail = `buka lagi besok ${openLabel} WIB (${activeEvent.title})`;
+    } else {
+      closedDetail = `jadwal berikutnya: ${regular.label}, ${regOpenLabel}–${regCloseLabel} WIB`;
+    }
+
+    return {
+      isOpen,
+      activeEvent,
+      dateStr: current.dateStr,
+      statusText: isOpen
+        ? `Buka sekarang · ${activeEvent.title} (${openLabel}–${closeLabel} WIB) · ${current.timeLabel}`
+        : `Tutup sekarang · ${closedDetail} · ${current.timeLabel}`,
+      hoursNote: `Jadwal khusus: Setiap hari, ${rangeLabel} (${openLabel}–${closeLabel} WIB).`
+    };
+  }
+
+  const regOpenMin = parseTimeToMinutes(regular.openTime);
+  const regCloseMin = parseTimeToMinutes(regular.closeTime);
+  const isOpen = regular.days.includes(current.weekday)
+    && current.minutesNow >= regOpenMin
+    && current.minutesNow < regCloseMin;
+
+  return {
+    isOpen,
+    activeEvent: null,
+    dateStr: current.dateStr,
+    statusText: isOpen
+      ? `Buka sekarang · tutup pukul ${regCloseLabel} WIB · ${current.timeLabel}`
+      : `Tutup sekarang · operasional ${regular.label}, ${regOpenLabel}–${regCloseLabel} WIB · ${current.timeLabel}`,
+    hoursNote: `Jam operasional: ${regular.label}, ${regOpenLabel}–${regCloseLabel} WIB.`
+  };
+};
+
 const menuToggle = document.querySelector('.menu-toggle');
 const navLinks = document.querySelector('.nav-links');
 

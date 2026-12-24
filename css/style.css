@@ -3229,6 +3229,13 @@ h2 span {
   padding: 20px 22px 24px;
 }
 
+.event-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .event-card-date {
   display: inline-flex;
   align-items: center;
@@ -3240,6 +3247,33 @@ h2 span {
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.4px;
+}
+
+.event-card-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: #e2f6ee;
+  color: #146c4a;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.event-card-live[hidden] {
+  display: none;
+}
+
+.event-card-live:before {
+  content: "";
+  display: block;
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #1d9a69;
 }
 
 .event-card-title {
