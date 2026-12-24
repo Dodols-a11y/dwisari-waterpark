@@ -1,13 +1,13 @@
 :root {
-  --ink: #123b3d;
-  --deep: #07545a;
-  --blue: #087f91;
-  --aqua: #9ce8dc;
-  --cream: #fff8e9;
-  --paper: #fffdf7;
-  --orange: #ff744b;
-  --sun: #ffd85c;
-  --muted: #607575;
+  --ink: #0f3a3d;
+  --deep: #055057;
+  --blue: #0284c7;
+  --aqua: #38bdf8;
+  --cream: #fdf6e2;
+  --paper: #f8fafc;
+  --orange: #f97316;
+  --sun: #fbbf24;
+  --muted: #475569;
 }
 
 * {
@@ -17,6 +17,13 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 84px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 html.portal-page {
@@ -1363,13 +1370,15 @@ h2 span {
   min-height: 132px;
 }
 
-.portal-page.has-scroll-reveal .portal-reveal {
+.portal-page.has-scroll-reveal .portal-reveal,
+html.has-scroll-reveal .reveal {
   opacity: 0;
   transform: translate3d(0, 26px, 0);
   transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.2, 0.65, 0.3, 1);
 }
 
-.portal-page.has-scroll-reveal .portal-reveal.is-visible {
+.portal-page.has-scroll-reveal .portal-reveal.is-visible,
+html.has-scroll-reveal .reveal.is-visible {
   opacity: 1;
   transform: translate3d(0, 0, 0);
 }
@@ -2430,7 +2439,19 @@ h2 span {
 }
 
 .opening-status.is-open:before {
-  background: #1d9a69;
+  background: #10b981;
+  animation: status-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes status-pulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4);
+  }
+  50% {
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
 }
 
 .opening-status.is-closed:before {
@@ -2522,10 +2543,16 @@ h2 span {
   padding: 0;
   border: 0;
   border-radius: 8px 24px 8px 24px;
-  background: linear-gradient(145deg, #9ce8dc, #087f91);
+  background: linear-gradient(145deg, #38bdf8, #0284c7);
   color: white;
   cursor: pointer;
   text-align: left;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gallery-item:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(15, 58, 61, 0.14);
 }
 
 .gallery-item img {
@@ -2936,13 +2963,18 @@ h2 span {
   color: var(--ink);
   cursor: pointer;
   font: 700 12px "DM Sans", sans-serif;
-  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.gallery-filter:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.15);
 }
 
 .gallery-filter:hover,
 .gallery-filter.is-active {
-  border-color: var(--deep);
-  background: var(--deep);
+  border-color: var(--blue);
+  background: var(--blue);
   color: white;
 }
 

@@ -201,7 +201,7 @@ if (!prefersReducedMotion) {
   });
 }
 
-const revealItems = document.querySelectorAll('.portal-reveal');
+const revealItems = document.querySelectorAll('.portal-reveal, .reveal');
 
 if (revealItems.length && 'IntersectionObserver' in window && !prefersReducedMotion) {
   document.documentElement.classList.add('has-scroll-reveal');
