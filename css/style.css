@@ -3353,6 +3353,10 @@ html.has-scroll-reveal .reveal.is-visible {
   display: none;
 }
 
+.mobile-header-actions {
+  display: none;
+}
+
 @media (max-width: 768px) {
   .menu-toggle {
     display: none !important;
@@ -3360,6 +3364,90 @@ html.has-scroll-reveal .reveal.is-visible {
 
   .nav-links {
     display: none !important;
+  }
+
+  .nav {
+    height: 64px;
+    gap: 8px;
+  }
+
+  .brand {
+    min-width: 0;
+  }
+
+  .brand-logo {
+    height: 42px;
+    max-width: 150px;
+  }
+
+  .mobile-header-actions {
+    display: flex;
+    align-items: center;
+    flex: 0 0 auto;
+    gap: 6px;
+    margin-left: auto;
+  }
+
+  .mobile-header-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: #eef5f2;
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .mobile-header-status-dot {
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #87958f;
+  }
+
+  .mobile-header-status.is-open .mobile-header-status-dot {
+    background: #10b981;
+    animation: status-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .mobile-header-status.is-closed .mobile-header-status-dot {
+    background: var(--orange);
+  }
+
+  .mobile-header-booking {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 36px;
+    padding: 0 13px;
+    border-radius: 8px 14px 8px 14px;
+    background: var(--sun);
+    color: #7c2d12;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(251, 191, 36, 0.32);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .mobile-header-booking:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(251, 191, 36, 0.4);
+  }
+
+  .mobile-header-booking:active {
+    transform: scale(0.96);
+  }
+
+  .portal-hero-actions .button-primary {
+    display: none;
   }
 
   body {
@@ -3435,17 +3523,5 @@ html.has-scroll-reveal .reveal.is-visible {
   .mobile-bottom-item.is-active {
     color: var(--blue);
     background: rgba(2, 132, 199, 0.1);
-  }
-
-  .mobile-bottom-item.item-booking {
-    color: #7c2d12;
-    background: var(--sun);
-    font-weight: 800;
-    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35);
-  }
-
-  .mobile-bottom-item.item-booking.is-active {
-    background: var(--orange);
-    color: #ffffff;
   }
 }

@@ -359,6 +359,10 @@ if (bookingForm) {
 
 const openingStatus = document.querySelector('#opening-status');
 const openingHoursNote = document.querySelector('#opening-hours-note');
+const mobileHeaderStatus = document.querySelector('#mobile-header-status');
+const mobileHeaderStatusText = mobileHeaderStatus
+  ? mobileHeaderStatus.querySelector('.mobile-header-status-text')
+  : null;
 const statusEyebrowDots = Array.from(document.querySelectorAll('.eyebrow'))
   .filter((element) => (
     element.textContent.includes('CERITA DWISARI')
@@ -367,7 +371,7 @@ const statusEyebrowDots = Array.from(document.querySelectorAll('.eyebrow'))
   .map((element) => element.querySelector('.eyebrow-dot'))
   .filter(Boolean);
 
-if (openingStatus || statusEyebrowDots.length) {
+if (openingStatus || statusEyebrowDots.length || mobileHeaderStatus) {
   const updateOpeningStatus = () => {
     const statusInfo = getScheduleStatus(new Date());
 
@@ -379,6 +383,15 @@ if (openingStatus || statusEyebrowDots.length) {
 
     if (openingHoursNote) {
       openingHoursNote.textContent = statusInfo.hoursNote;
+    }
+
+    if (mobileHeaderStatus) {
+      mobileHeaderStatus.classList.toggle('is-open', statusInfo.isOpen);
+      mobileHeaderStatus.classList.toggle('is-closed', !statusInfo.isOpen);
+      mobileHeaderStatus.title = statusInfo.statusText;
+      if (mobileHeaderStatusText) {
+        mobileHeaderStatusText.textContent = statusInfo.isOpen ? 'Buka' : 'Tutup';
+      }
     }
 
     statusEyebrowDots.forEach((dot) => {
