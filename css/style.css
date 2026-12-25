@@ -193,6 +193,17 @@ a {
   border-radius: 50%;
   background: var(--orange);
   box-shadow: 0 0 0 5px rgba(255, 116, 75, 0.18);
+  transition: background 0.3s ease, box-shadow 0.3s ease;
+}
+
+.eyebrow-dot.is-open {
+  background: #10b981;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.2);
+}
+
+.eyebrow-dot.is-closed {
+  background: var(--orange);
+  box-shadow: 0 0 0 5px rgba(249, 115, 22, 0.2);
 }
 
 h1,

@@ -359,18 +359,32 @@ if (bookingForm) {
 
 const openingStatus = document.querySelector('#opening-status');
 const openingHoursNote = document.querySelector('#opening-hours-note');
+const statusEyebrowDots = Array.from(document.querySelectorAll('.eyebrow'))
+  .filter((element) => (
+    element.textContent.includes('CERITA DWISARI')
+    || element.textContent.includes('DWISARI WATERPARK')
+  ))
+  .map((element) => element.querySelector('.eyebrow-dot'))
+  .filter(Boolean);
 
-if (openingStatus) {
+if (openingStatus || statusEyebrowDots.length) {
   const updateOpeningStatus = () => {
     const statusInfo = getScheduleStatus(new Date());
 
-    openingStatus.classList.toggle('is-open', statusInfo.isOpen);
-    openingStatus.classList.toggle('is-closed', !statusInfo.isOpen);
-    openingStatus.textContent = statusInfo.statusText;
+    if (openingStatus) {
+      openingStatus.classList.toggle('is-open', statusInfo.isOpen);
+      openingStatus.classList.toggle('is-closed', !statusInfo.isOpen);
+      openingStatus.textContent = statusInfo.statusText;
+    }
 
     if (openingHoursNote) {
       openingHoursNote.textContent = statusInfo.hoursNote;
     }
+
+    statusEyebrowDots.forEach((dot) => {
+      dot.classList.toggle('is-open', statusInfo.isOpen);
+      dot.classList.toggle('is-closed', !statusInfo.isOpen);
+    });
   };
 
   updateOpeningStatus();
