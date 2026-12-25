@@ -3337,3 +3337,104 @@ html.has-scroll-reveal .reveal.is-visible {
     transition: none;
   }
 }
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .menu-toggle {
+    display: none !important;
+  }
+
+  .nav-links {
+    display: none !important;
+  }
+
+  body {
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .floating-whatsapp {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    right: 14px;
+  }
+
+  .mobile-bottom-nav {
+    display: block;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: #ffffff;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+    border-top: 1px solid rgba(15, 58, 61, 0.06);
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .mobile-bottom-nav-inner {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    padding: 2px 2px 4px;
+  }
+
+  .mobile-bottom-nav-inner::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mobile-bottom-item {
+    flex: 0 0 auto;
+    min-width: 74px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    min-height: 54px;
+    padding: 6px 8px;
+    border-radius: 12px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    white-space: nowrap;
+    scroll-snap-align: center;
+    transition: color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  }
+
+  .mobile-bottom-item svg {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+  }
+
+  .mobile-bottom-item:active {
+    transform: scale(0.95);
+  }
+
+  .mobile-bottom-item.is-active {
+    color: var(--blue);
+    background: rgba(2, 132, 199, 0.1);
+  }
+
+  .mobile-bottom-item.item-booking {
+    color: #7c2d12;
+    background: var(--sun);
+    font-weight: 800;
+    box-shadow: 0 2px 8px rgba(251, 191, 36, 0.35);
+  }
+
+  .mobile-bottom-item.item-booking.is-active {
+    background: var(--orange);
+    color: #ffffff;
+  }
+}
