@@ -683,3 +683,76 @@ if (mobileBottomItems.length && 'IntersectionObserver' in window) {
     navAnchors.forEach(({ target }) => navObserver.observe(target));
   }
 }
+
+const mobileMoreToggle = document.querySelector('.mobile-bottom-more-toggle');
+const mobileMorePopover = mobileMoreToggle
+  ? document.getElementById(mobileMoreToggle.getAttribute('aria-controls'))
+  : null;
+
+if (mobileMoreToggle && mobileMorePopover) {
+  const mobileMoreDuration = prefersReducedMotion ? 0 : 220;
+  let mobileMoreCloseTimer = null;
+
+  const setMoreOpen = (isOpen) => {
+    window.clearTimeout(mobileMoreCloseTimer);
+    mobileMoreToggle.setAttribute('aria-expanded', String(isOpen));
+    mobileMoreToggle.classList.toggle('is-open', isOpen);
+    document.body.classList.toggle('more-popover-open', isOpen);
+
+    if (isOpen) {
+      mobileMorePopover.hidden = false;
+      void mobileMorePopover.offsetWidth;
+      mobileMorePopover.classList.add('is-open');
+      return;
+    }
+
+    mobileMorePopover.classList.remove('is-open');
+    if (prefersReducedMotion) {
+      mobileMorePopover.hidden = true;
+    } else {
+      mobileMoreCloseTimer = window.setTimeout(() => {
+        mobileMorePopover.hidden = true;
+      }, mobileMoreDuration);
+    }
+  };
+
+  if (mobileMorePopover.querySelector('[aria-current="page"], .is-current')) {
+    mobileMoreToggle.classList.add('is-active');
+  }
+
+  mobileMoreToggle.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setMoreOpen(mobileMoreToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('click', (event) => {
+    if (mobileMoreToggle.getAttribute('aria-expanded') !== 'true') return;
+    const target = event.target instanceof Node ? event.target : null;
+    if (target && (mobileMorePopover.contains(target) || mobileMoreToggle.contains(target))) return;
+    setMoreOpen(false);
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && mobileMoreToggle.getAttribute('aria-expanded') === 'true') {
+      setMoreOpen(false);
+      mobileMoreToggle.focus();
+    }
+  });
+
+  mobileMorePopover.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href') || '';
+      if (href.startsWith('#')) {
+        const target = document.querySelector(href);
+        if (target) {
+          event.preventDefault();
+          target.scrollIntoView({
+            behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            block: 'start'
+          });
+        }
+      }
+      setMoreOpen(false);
+    });
+  });
+}
