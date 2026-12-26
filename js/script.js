@@ -367,6 +367,7 @@ const statusEyebrowDots = Array.from(document.querySelectorAll('.eyebrow'))
   .filter((element) => (
     element.textContent.includes('CERITA DWISARI')
     || element.textContent.includes('DWISARI WATERPARK')
+    || element.textContent.includes('SIAPKAN HARI SERUMU')
   ))
   .map((element) => element.querySelector('.eyebrow-dot'))
   .filter(Boolean);
