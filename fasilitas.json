@@ -1,0 +1,70 @@
+[
+  {
+    "id": "area-kolam",
+    "judul": "Area Kolam",
+    "ikon": "🏊",
+    "deskripsi": "Kolam anak dan kolam dewasa dengan air bersih dan suasana menyegarkan untuk bermain bersama keluarga.",
+    "foto": [
+      {
+        "gambar": "assets/img/content/galeri-area-kolam.webp",
+        "keterangan": "Area kolam anak DwiSari Waterpark"
+      },
+      {
+        "gambar": "assets/img/content/suasana-kolam-atas.webp",
+        "keterangan": "Suasana kolam dilihat dari area atas"
+      },
+      {
+        "gambar": "assets/img/content/pengunjung-berenang.webp",
+        "keterangan": "Pengunjung berenang menikmati kolam"
+      }
+    ]
+  },
+  {
+    "id": "wahana-air",
+    "judul": "Wahana Air",
+    "ikon": "💦",
+    "deskripsi": "Seluncuran dan ember tumpah yang bikin keseruan bermain air makin seru untuk anak maupun dewasa.",
+    "foto": [
+      {
+        "gambar": "assets/img/content/wahana-seluncuran.webp",
+        "keterangan": "Wahana seluncuran air DwiSari Waterpark"
+      },
+      {
+        "gambar": "assets/img/content/wahana-ember-tumpah.webp",
+        "keterangan": "Wahana ember tumpah di area kolam"
+      },
+      {
+        "gambar": "assets/img/content/galeri-seluncuran.webp",
+        "keterangan": "Area seluncuran untuk bermain air"
+      }
+    ]
+  },
+  {
+    "id": "kantin",
+    "judul": "Kantin",
+    "ikon": "🍽️",
+    "deskripsi": "Tempat mengisi tenaga dengan aneka makanan dan minuman setelah sepuasnya bermain air.",
+    "foto": [
+      {
+        "gambar": "assets/img/content/area-santai-kantin.webp",
+        "keterangan": "Area kantin dan tempat santai DwiSari Waterpark"
+      }
+    ]
+  },
+  {
+    "id": "tempat-bersantai",
+    "judul": "Tempat Bersantai",
+    "ikon": "🪑",
+    "deskripsi": "Area duduk yang nyaman untuk beristirahat, menemani anak bermain, hingga karaoke bersama keluarga.",
+    "foto": [
+      {
+        "gambar": "assets/img/content/fasilitas-tempat-duduk.webp",
+        "keterangan": "Fasilitas tempat duduk untuk pengunjung"
+      },
+      {
+        "gambar": "assets/img/content/tempat-karaoke.webp",
+        "keterangan": "Tempat karaoke DwiSari Waterpark"
+      }
+    ]
+  }
+]

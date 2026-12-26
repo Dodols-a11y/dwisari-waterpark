@@ -15,7 +15,8 @@ const SCHEDULE_CONFIG = {
       end: '2027-01-10',
       openTime: '08:00',
       closeTime: '17:00',
-      dateLabel: '23 Des 2026 s.d. 10 Jan 2027'
+      dateLabel: '23 Des 2026 s.d. 10 Jan 2027',
+      badge: 'Buka Setiap Hari Selama Liburan'
     }
   ]
 };
@@ -177,6 +178,11 @@ if (year) year.textContent = new Date().getFullYear();
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let pageNavigationPending = false;
 
+window.addEventListener('pageshow', () => {
+  pageNavigationPending = false;
+  document.documentElement.classList.remove('page-leaving');
+});
+
 if (!prefersReducedMotion) {
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -264,6 +270,7 @@ const bookingForm = document.querySelector('#booking-form');
 
 if (bookingForm) {
   const visitDate = bookingForm.querySelector('[name="tanggal"]');
+  const bookingDateNote = document.querySelector('#booking-date-note');
   const dayType = bookingForm.querySelector('[name="hari"]');
   const priceNodes = {
     tickets: document.querySelector('#price-tickets'),
@@ -284,11 +291,39 @@ if (bookingForm) {
     currency: 'IDR',
     maximumFractionDigits: 0
   });
-  const localToday = new Date(Date.now() - new Date().getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
 
-  visitDate.min = localToday;
+  visitDate.min = getJakartaNow(new Date()).dateStr;
+
+  const updateBookingDateNote = () => {
+    if (!bookingDateNote) return;
+    if (!visitDate.value) {
+      bookingDateNote.textContent = `Operasional reguler: ${SCHEDULE_CONFIG.regular.label}, ${formatTimeDot(SCHEDULE_CONFIG.regular.openTime)}–${formatTimeDot(SCHEDULE_CONFIG.regular.closeTime)} WIB (kecuali jadwal khusus).`;
+      return;
+    }
+
+    const selectedDate = new Date(`${visitDate.value}T12:00:00`);
+    const weekday = selectedDate.getDay();
+    const activeEvent = getActiveScheduleEvent(visitDate.value);
+
+    if (activeEvent) {
+      const rangeLabel = formatEventRangeLabel(activeEvent);
+      if (activeEvent.mode === 'tutup') {
+        bookingDateNote.textContent = `Perhatian: tutup sementara (${activeEvent.title}, ${rangeLabel}).`;
+      } else {
+        const openLabel = formatTimeDot(activeEvent.openTime || SCHEDULE_CONFIG.regular.openTime);
+        const closeLabel = formatTimeDot(activeEvent.closeTime || SCHEDULE_CONFIG.regular.closeTime);
+        bookingDateNote.textContent = `Buka jadwal khusus: ${activeEvent.title} (${rangeLabel}, ${openLabel}–${closeLabel} WIB).`;
+      }
+      return;
+    }
+
+    if (!SCHEDULE_CONFIG.regular.days.includes(weekday)) {
+      bookingDateNote.textContent = `Perhatian: Senin–Kamis tutup pada jadwal reguler (buka ${SCHEDULE_CONFIG.regular.label}, ${formatTimeDot(SCHEDULE_CONFIG.regular.openTime)}–${formatTimeDot(SCHEDULE_CONFIG.regular.closeTime)} WIB). Konfirmasi admin terlebih dahulu.`;
+      return;
+    }
+
+    bookingDateNote.textContent = `Jadwal reguler buka (${formatTimeDot(SCHEDULE_CONFIG.regular.openTime)}–${formatTimeDot(SCHEDULE_CONFIG.regular.closeTime)} WIB).`;
+  };
 
   const count = (field) => Math.max(0, Number.parseInt(field.value, 10) || 0);
   const calculateEstimate = () => {
@@ -313,18 +348,33 @@ if (bookingForm) {
       const weekday = selectedDate.getDay();
       dayType.value = weekday === 0 || weekday === 6 ? 'weekend' : 'weekday';
     }
+    updateBookingDateNote();
     calculateEstimate();
   });
 
   [dayType, ...Object.values(fields)].forEach((field) => {
-    field.addEventListener('input', calculateEstimate);
-    field.addEventListener('change', calculateEstimate);
+    field.addEventListener('input', () => {
+      fields.adults.setCustomValidity('');
+      calculateEstimate();
+    });
+    field.addEventListener('change', () => {
+      fields.adults.setCustomValidity('');
+      calculateEstimate();
+    });
   });
 
+  updateBookingDateNote();
   calculateEstimate();
 
   bookingForm.addEventListener('submit', (event) => {
     event.preventDefault();
+
+    if (count(fields.adults) + count(fields.children) <= 0) {
+      fields.adults.setCustomValidity('Minimal 1 tiket dewasa atau anak (di atas 18 bulan).');
+      fields.adults.reportValidity();
+      return;
+    }
+    fields.adults.setCustomValidity('');
 
     const formData = new FormData(bookingForm);
     const estimate = calculateEstimate();
@@ -340,8 +390,8 @@ if (bookingForm) {
       `Tanggal kunjungan: ${formattedDate}`,
       `Kategori harga: ${dayType.value === 'weekend' ? 'Weekend (Rp25.000/orang)' : 'Weekday (Rp20.000/orang)'}`,
       `Tiket dewasa: ${count(fields.adults)}`,
-      `Tiket anak (di atas 6 bulan): ${count(fields.children)}`,
-      `Bayi (6 bulan atau kurang, gratis): ${count(fields.infants)}`,
+      `Tiket anak (di atas 18 bulan / 1,5 tahun): ${count(fields.children)}`,
+      `Bayi (18 bulan atau kurang, gratis): ${count(fields.infants)}`,
       `Ban kecil: ${count(fields.smallTubes)} (biaya ${formatter.format(count(fields.smallTubes) * 15000)}, deposit ${formatter.format(count(fields.smallTubes) * 10000)})`,
       `Ban besar: ${count(fields.largeTubes)} (biaya ${formatter.format(count(fields.largeTubes) * 25000)}, deposit ${formatter.format(count(fields.largeTubes) * 15000)})`,
       `Gazebo: ${count(fields.gazebos)} (sepuasnya tanpa batas waktu, biaya ${formatter.format(count(fields.gazebos) * 20000)})`,
@@ -353,12 +403,18 @@ if (bookingForm) {
     ].filter(Boolean).join('\n');
 
     const number = bookingForm.dataset.whatsappNumber;
-    window.location.href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
+    const opened = window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+    if (!opened) {
+      window.location.href = whatsappUrl;
+    }
   });
 }
 
 const openingStatus = document.querySelector('#opening-status');
 const openingHoursNote = document.querySelector('#opening-hours-note');
+const regularHoursNote = document.querySelector('#regular-hours-note');
+const scheduleEventNote = document.querySelector('#schedule-event-note');
 const mobileHeaderStatus = document.querySelector('#mobile-header-status');
 const mobileHeaderStatusText = mobileHeaderStatus
   ? mobileHeaderStatus.querySelector('.mobile-header-status-text')
@@ -379,11 +435,44 @@ if (openingStatus || statusEyebrowDots.length || mobileHeaderStatus) {
     if (openingStatus) {
       openingStatus.classList.toggle('is-open', statusInfo.isOpen);
       openingStatus.classList.toggle('is-closed', !statusInfo.isOpen);
-      openingStatus.textContent = statusInfo.statusText;
+
+      const statusTitle = openingStatus.querySelector('[data-status-title]');
+      const statusDetail = openingStatus.querySelector('[data-status-detail]');
+      if (statusTitle && statusDetail) {
+        const statusParts = statusInfo.statusText.split(' · ');
+        const timeLabel = statusParts[statusParts.length - 1];
+        statusTitle.textContent = `${statusParts[0].toUpperCase()} · ${timeLabel}`;
+        statusDetail.textContent = statusInfo.hoursNote.replace(/\.$/, '');
+        openingStatus.setAttribute('aria-label', statusInfo.statusText);
+      } else {
+        openingStatus.textContent = statusInfo.statusText;
+      }
     }
 
-    if (openingHoursNote) {
+    if (openingHoursNote && openingHoursNote.closest('#opening-status') === null) {
       openingHoursNote.textContent = statusInfo.hoursNote;
+    }
+
+    if (regularHoursNote) {
+      const { regular } = SCHEDULE_CONFIG;
+      regularHoursNote.textContent = `Operasional Reguler: ${regular.label.replace('–', ' – ')} (${formatTimeDot(regular.openTime)} – ${formatTimeDot(regular.closeTime)} WIB)`;
+    }
+
+    if (scheduleEventNote) {
+      const activeEvent = statusInfo.activeEvent;
+      if (activeEvent) {
+        const { regular } = SCHEDULE_CONFIG;
+        const openLabel = formatTimeDot(activeEvent.openTime || regular.openTime);
+        const closeLabel = formatTimeDot(activeEvent.closeTime || regular.closeTime);
+        scheduleEventNote.hidden = false;
+        scheduleEventNote.querySelector('[data-event-title]').textContent = `JADWAL KHUSUS: ${activeEvent.title.toUpperCase()}`;
+        scheduleEventNote.querySelector('[data-event-detail]').textContent = `${formatEventRangeLabel(activeEvent)} (${openLabel}–${closeLabel} WIB)`;
+        scheduleEventNote.querySelector('[data-event-badge]').textContent = activeEvent.mode === 'tutup'
+          ? 'Tutup Sementara'
+          : (activeEvent.badge || 'Buka Khusus Selama Periode Ini');
+      } else {
+        scheduleEventNote.hidden = true;
+      }
     }
 
     if (mobileHeaderStatus) {
@@ -560,7 +649,7 @@ if (eventSection && eventContainer) {
     eventSection.style.display = 'none';
   };
 
-  fetch('events.json')
+  fetch('events.json', { cache: 'no-cache' })
     .then((response) => {
       if (!response.ok) {
         throw new Error(`HTTP ${response.status} saat memuat events.json`);
@@ -652,6 +741,148 @@ if (eventSection && eventContainer) {
     .catch((error) => {
       console.error('Gagal memuat daftar event:', error);
       hideEventSection();
+    });
+}
+
+const facilityNav = document.querySelector('#facility-nav');
+const facilitiesRoot = document.querySelector('#facilities-root');
+
+if (facilitiesRoot) {
+  const getCurrentDirectory = () => window.location.pathname.replace(/[^/]*$/, '');
+  const rootPrefix = /(^|\/)html\/$/.test(getCurrentDirectory()) ? '../' : '';
+  const getFacilityAssetPath = (path) => {
+    const cleanPath = String(path || '').replace(/^\/+/, '');
+    return cleanPath ? `${rootPrefix}${cleanPath}` : '';
+  };
+
+  const renderFacilities = (sections) => {
+    facilitiesRoot.textContent = '';
+    if (facilityNav) facilityNav.textContent = '';
+
+    if (!Array.isArray(sections) || sections.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'container';
+      const message = document.createElement('p');
+      message.className = 'facility-message';
+      message.textContent = 'Belum ada fasilitas yang ditampilkan.';
+      empty.append(message);
+      facilitiesRoot.append(empty);
+      return;
+    }
+
+    const navFragment = document.createDocumentFragment();
+    const contentFragment = document.createDocumentFragment();
+
+    sections.forEach((section, index) => {
+      const safeId = String(section.id || `section-${index}`).replace(/[^a-z0-9-]/gi, '') || `section-${index}`;
+      const id = `fasilitas-${safeId}`;
+      const title = section.judul || 'Fasilitas';
+      const icon = section.ikon || '💦';
+      const description = section.deskripsi || '';
+      const photos = Array.isArray(section.foto)
+        ? section.foto.filter((photo) => photo && photo.gambar)
+        : [];
+
+      const navLink = document.createElement('a');
+      navLink.className = 'facility-nav-link';
+      navLink.href = `#${id}`;
+      navLink.setAttribute('aria-label', title);
+      const navIcon = document.createElement('span');
+      navIcon.className = 'facility-nav-icon';
+      navIcon.setAttribute('aria-hidden', 'true');
+      navIcon.textContent = icon;
+      navLink.append(navIcon, document.createTextNode(title));
+      navFragment.append(navLink);
+
+      const article = document.createElement('section');
+      article.className = 'facility-section';
+      article.id = id;
+      article.setAttribute('aria-labelledby', `${id}-title`);
+
+      const container = document.createElement('div');
+      container.className = 'container';
+
+      const head = document.createElement('div');
+      head.className = 'facility-section-head';
+      const headIcon = document.createElement('span');
+      headIcon.className = 'facility-section-icon';
+      headIcon.setAttribute('aria-hidden', 'true');
+      headIcon.textContent = icon;
+      const headText = document.createElement('div');
+      const heading = document.createElement('h2');
+      heading.id = `${id}-title`;
+      heading.textContent = title;
+      headText.append(heading);
+      if (description) {
+        const paragraph = document.createElement('p');
+        paragraph.textContent = description;
+        headText.append(paragraph);
+      }
+      head.append(headIcon, headText);
+      container.append(head);
+
+      if (photos.length) {
+        const grid = document.createElement('div');
+        grid.className = 'facility-grid';
+        grid.setAttribute('role', 'region');
+        grid.setAttribute('aria-label', `Foto ${title} (digeser horizontal)`);
+        grid.tabIndex = 0;
+
+        photos.forEach((photo) => {
+          const caption = photo.keterangan || title;
+          const button = document.createElement('button');
+          button.className = 'gallery-item';
+          button.type = 'button';
+          button.setAttribute('data-lightbox', '');
+          button.setAttribute('data-gallery-item', '');
+          button.setAttribute('data-lightbox-alt', caption);
+          button.setAttribute('aria-label', `Lihat foto: ${caption}`);
+
+          const image = document.createElement('img');
+          image.src = getFacilityAssetPath(photo.gambar);
+          image.alt = caption;
+          image.loading = 'lazy';
+          image.decoding = 'async';
+
+          const label = document.createElement('span');
+          label.className = 'gallery-caption';
+          label.textContent = caption;
+
+          button.append(image, label);
+          grid.append(button);
+        });
+
+        container.append(grid);
+      } else {
+        const message = document.createElement('p');
+        message.className = 'facility-message';
+        message.textContent = 'Belum ada foto untuk fasilitas ini.';
+        container.append(message);
+      }
+
+      article.append(container);
+      contentFragment.append(article);
+    });
+
+    if (facilityNav) {
+      facilityNav.append(navFragment);
+      facilityNav.hidden = false;
+    }
+    facilitiesRoot.append(contentFragment);
+  };
+
+  fetch(`${rootPrefix}fasilitas.json`, { cache: 'no-cache' })
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} saat memuat fasilitas.json`);
+      }
+      return response.json();
+    })
+    .then(renderFacilities)
+    .catch((error) => {
+      console.error('Gagal memuat daftar fasilitas:', error);
+      if (facilityNav) facilityNav.hidden = true;
+      facilitiesRoot.innerHTML = '<div class="container"><p class="facility-message">Maaf, daftar fasilitas belum bisa dimuat. Silakan coba muat ulang halaman.</p></div>';
     });
 }
 

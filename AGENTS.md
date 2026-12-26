@@ -18,6 +18,7 @@ Static HTML/CSS/JS site for DwiSari Waterpark (Indonesian copy, `lang="id"`). No
 ## Data, JS, and CSS gotchas
 
 - **`events.json`**: Uses Indonesian keys (`judul`, `tanggal`, `gambar`, `deskripsi`). Image paths are relative to the repo root (e.g., `assets/img/event/event-1.webp`). An empty array or fetch error hides `#event-section`.
+- **`fasilitas.json`**: Drives `html/wahana.html` (`#facilities-root`, `#facility-nav`). Array of sections with Indonesian keys (`id`, `judul`, `ikon`, `deskripsi`, `foto: [{ gambar, keterangan }]`); image paths are relative to the repo root (e.g., `assets/img/content/wahana-seluncuran.webp`) and `js/script.js` prepends `../` automatically for subpages. Adding a `.webp` plus one entry in `foto` renders it on reload with no HTML/JS edits.
 - **Event grid width cap**: `css/style.css` sets `.event-grid:has(.event-card) { max-width: 520px; }`. Update that rule when displaying multiple event cards side by side.
 - **Pricing is duplicated**: Ticket, tube rental, gazebo, and deposit amounts are hardcoded in `html/booking.html` labels, `js/script.js` (`calculateEstimate()` and WhatsApp submit message), and `html/info-kunjungan.html` (ticket teaser/card). Update all three together.
 - **WhatsApp number**: All `wa.me` links, `data-whatsapp-number`, display text, and `events.json` use `6281213392013` (`0812 1339 2013`).
